@@ -72,10 +72,26 @@
     "AppleH11ANEInterface is byte-identical to 24A437, so hwx_cpu_subtype 4, the H13 sink planes (237/238 reads, 251/252 read context, 93/94 max write, 105/106 zero, 163/164 exact-write caller procedure), readPostObjectLinkOffset 0x2710, read_h13_template.hwx and zero_h13_template.hwx all carry over exactly.",
     "Transport gates treat iPhone13,1 24A446 like 24A437: h13 compiler-clone architecture, compiler-clone transport, and legacy MPS dialect 1.3.13.",
     "RemoteCall A14 kernel-structure constants (allproc 0xfffffff00ad34580, task_exc_guard 0x5f4, thread ctid 0x4e0, lr-after-mtx-lock 0xfffffff00a1ae358) carry over because the kernel text/data is identical.",
-    "Not yet runtime-validated on a physical iPhone 12 mini for build 24A446; the 24A437 build was runtime-validated. Flip to validated after RUN TESTS passes on device."
+    "Not yet runtime-validated on a physical iPhone 12 mini for build 24A446; the 24A437 build was runtime-validated. Flip to validated after RUN TESTS passes on device.",
+    "Runtime-validated on a physical iPhone 12 mini (iPhone13,1) on iOS 27.0.1 (24A446), 2026-12-27: KBULK PROBE PASS, kernel I/O conformance passed, kernel base 0xfffffff03c750000, slide 0x35744000, capabilities 0xbff."
   ],
-  "runtime_validated": false,
+  "runtime_validated": true,
+  "runtime_validation": {
+    "ack_restored": 1,
+    "bulk_probe": "KRW_API PROBE PASS",
+    "bulk_total_ms": 5858,
+    "bulk_windows": 38,
+    "capabilities": "0xbff",
+    "controls_rearmed": 1,
+    "date": "2026-12-27",
+    "device": "iPhone 12 mini (iPhone13,1)",
+    "kernel_base": "0xfffffff03c750000",
+    "kernel_slide": "0x35744000",
+    "os": "iOS 27.0.1 (24A446)",
+    "pointer_restored": 1,
+    "proof": "KBULK PROBE PASS; kernel I/O conformance passed"
+  },
   "schema": 1,
-  "status": "candidate",
+  "status": "runtime-validated",
   "templates_validated": true
 }

@@ -129,14 +129,17 @@ Runtime validation includes:
 - `iPhone13,1` / `24A437`: H13 carriers, compiler-clone transport and kernel
   I/O conformance passed on iPhone 12 mini with kernel base
   `0xfffffff04d470000`, slide `0x46464000`, and capabilities `0xbff`.
-- `iPhone13,1` / `24A446`: derived off-device; the 24A446 kernelcache differs
+- `iPhone13,1` / `24A446`: verified on a physical iPhone 12 mini (2026-12-27):
+  kernel base `0xfffffff03c750000`, slide `0x35744000`, KBULK probe and kernel
+  I/O conformance passed, capabilities `0xbff`.  The 24A446 kernelcache differs
   from 24A437 in only 6236 bytes across 15 peripheral kexts, while
-  `com.apple.kernel` and `AppleH11ANEInterface` are byte-identical.  All H13
-  constants carry over; physical-device proof for the 24A446 build is pending.
+  `com.apple.kernel` and `AppleH11ANEInterface` are byte-identical.
 
 ### iPhone 12 mini (`iPhone13,1`, `24A437` / `24A446`)
 
-Both profiles are derived from their exact fileset kernelcaches and include:
+Both profiles are derived from their exact fileset kernelcaches (24A437 was
+validated on hardware by the community; 24A446 was runtime-validated on
+2026-12-27) and include:
 
 - exact kernel text/data, scratch, HostStatistics cache and bulk-session
   addresses;
