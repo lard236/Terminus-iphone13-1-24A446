@@ -73,7 +73,8 @@
     "Transport gates treat iPhone13,1 24A446 like 24A437: h13 compiler-clone architecture, compiler-clone transport, and legacy MPS dialect 1.3.13.",
     "RemoteCall A14 kernel-structure constants (allproc 0xfffffff00ad34580, task_exc_guard 0x5f4, thread ctid 0x4e0, lr-after-mtx-lock 0xfffffff00a1ae358) carry over because the kernel text/data is identical.",
     "Not yet runtime-validated on a physical iPhone 12 mini for build 24A446; the 24A437 build was runtime-validated. Flip to validated after RUN TESTS passes on device.",
-    "Runtime-validated on a physical iPhone 12 mini (iPhone13,1) on iOS 27.0.1 (24A446), 2026-12-27: KBULK PROBE PASS, kernel I/O conformance passed, kernel base 0xfffffff03c750000, slide 0x35744000, capabilities 0xbff."
+    "Runtime-validated on a physical iPhone 12 mini (iPhone13,1) on iOS 27.0.1 (24A446), 2026-12-27: KBULK PROBE PASS, kernel I/O conformance passed, kernel base 0xfffffff03c750000, slide 0x35744000, capabilities 0xbff.",
+    "RemoteCall demo disabled: the A14 RC path deadlocked KRWTransport ANE load/unload threads on 2026-12-27 (watchdog timeout, no watchdogd checkins for 92s); KRW kernel I/O remains validated and unaffected."
   ],
   "runtime_validated": true,
   "runtime_validation": {

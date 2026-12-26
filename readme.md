@@ -76,6 +76,11 @@ hierarchy and disappear after a reboot. The standalone demo also leaves a
 `Documents/bulk_session.open` marker while its bulk session is open; reboot
 before retrying if that marker survives a run.
 
+On iPhone 12 mini (`iPhone13,1`) the RemoteCall demo is disabled in this fork:
+bring-up on 24A446 deadlocked KRWTransport's ANE load/unload threads and the
+device hit a watchdog timeout (no watchdogd checkins for 92 seconds).  The KRW
+primitive is unaffected and remains the validated part of this build.
+
 ## KASLR slide recovery
 
 Terminus recovers the slide from freed kernel-stack pages. A truncated LZFSE
