@@ -24,7 +24,8 @@ jobs:
               -target Terminus \
               -configuration Release \
               -sdk iphoneos \
-              -derivedDataPath /work/workspace/build/dd \
+              SYMROOT=/work/workspace/build/sym \
+              OBJROOT=/work/workspace/build/obj \
               ARCHS=arm64e ONLY_ACTIVE_ARCH=NO \
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
               CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
@@ -33,7 +34,7 @@ jobs:
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          APP="$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -type d -name 'Terminus.app' | head -1)"
+          APP="$(find build/sym -maxdepth 2 -type d -name 'Terminus.app' | head -1)"
           test -n "$APP"
           file "$APP/Terminus"
           rm -rf Payload Terminus-iphone13,1-24A446-unsigned.ipa
