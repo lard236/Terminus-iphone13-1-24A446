@@ -169,8 +169,27 @@ static NSString *getFirmwareURLFromDirect(NSString *osStr, NSString *build, NSSt
     return firmwareURL;
 }
 
+/* Exact-build pin: appledb's per-build endpoint can lag a firmware release
+ * (iOS 27.0.1 / 24A446 returned 404), while its all-versions fallback is a
+ * ~70 MB download that exceeds the on-device resource timeout. Pin the Apple
+ * CDN URL for the Terminus target so the small range-based download works. */
+static NSString *getFirmwareURLForPinnedBuild(NSString *osStr, NSString *build,
+                                              NSString *modelIdentifier,
+                                              bool *isOTA) {
+    if ([osStr isEqualToString:@"iOS"] &&
+        [build isEqualToString:@"24A446"] &&
+        [modelIdentifier isEqualToString:@"iPhone13,1"]) {
+        if (isOTA) *isOTA = false;
+        return @"https://updates.cdn-apple.com/2026FallFCS/d1cd8e9c-7afc-42aa-99d4-dda92b9fe9db/iPhone13,1_27.0.1_24A446_Restore.ipsw";
+    }
+    return nil;
+}
+
 NSString *getFirmwareURLFor(NSString *osStr, NSString *build, NSString *modelIdentifier, bool *isOTA) {
-    NSString *firmwareURL = getFirmwareURLFromDirect(osStr, build, modelIdentifier, isOTA);
+    NSString *firmwareURL = getFirmwareURLForPinnedBuild(osStr, build, modelIdentifier, isOTA);
+    if (!firmwareURL) {
+        firmwareURL = getFirmwareURLFromDirect(osStr, build, modelIdentifier, isOTA);
+    }
     if (!firmwareURL) {
         DBGLOG("Failed to get firmware URL from direct API, checking all versions...\n");
         firmwareURL = getFirmwareURLFromAll(osStr, build, modelIdentifier, isOTA);
