@@ -70,7 +70,8 @@ static NSString *KRWSysctlString(const char *name);
 static NSString *KRWCloneArchitecture(void) {
     NSString *machine = KRWSysctlString("hw.machine");
     NSString *build = KRWSysctlString("kern.osversion");
-    if ([machine isEqualToString:@"iPhone13,1"] &&
+    if (([machine isEqualToString:@"iPhone13,1"] ||
+         [machine isEqualToString:@"iPhone13,3"]) &&
         ([build isEqualToString:@"24A437"] ||
          [build isEqualToString:@"24A446"])) {
         return @"h13";
