@@ -81,8 +81,11 @@ On iPhone 12 mini (`iPhone13,1`) the RemoteCall demo is re-enabled for the
 load/unload threads (the unload path held `@synchronized(self)` across the ANE
 unload call while a load waited at `objc_sync_enter(self)`), which hit a watchdog
 timeout (no watchdogd checkins for 92 seconds).  The unload path no longer holds
-that lock across the ANE call; KRW kernel I/O remains the validated part of the
-build.  Demo progress is written to `Documents/Terminus.log`.
+that lock across the ANE call; a second run showed the remaining
+`removeItemAtURL:` call inside `@synchronized(self)` blocking, so all transport
+file deletions now happen outside the lock (load failure paths defer them).
+KRW kernel I/O remains the validated part of the build.  Demo progress is
+written to `Documents/Terminus.log`.
 
 ## KASLR slide recovery
 

@@ -312,6 +312,17 @@ static void KRWRemoveHeldObject(NSMutableArray *objects, id object) {
     if (index != NSNotFound) [objects removeObjectAtIndex:index];
 }
 
+// File deletion can block in the filesystem. Never do it while holding the
+// transport's @synchronized(self): a load waiting at objc_sync_enter(self)
+// deadlocks against a cleanup thread stuck in removeItemAtURL:.  The package
+// paths are unique per load, so deferring the removal is safe.
+static void KRWDeferRemoveURL(NSURL *url) {
+    if (!url) return;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
+    });
+}
+
 static NSError *KRWTransportError(NSInteger code, NSString *description) {
     return [NSError errorWithDomain:KRWTransportErrorDomain code:code
         userInfo:@{NSLocalizedDescriptionKey: description ?: @"ANE transport error"}];
@@ -655,6 +666,7 @@ static BOOL KRWDirectLoadClonedModel(
     @autoreleasepool {
         NSError *unloadError = nil;
         BOOL unloaded = NO;
+        BOOL removeURL = NO;
         uint64_t handleAfter = UINT64_MAX;
         NSString *failure = nil;
         NSString *journalLine = nil;
@@ -681,14 +693,17 @@ static BOOL KRWDirectLoadClonedModel(
                     KRWRemoveHeldObject(_heldObjects, ticket.model);
                     KRWRemoveHeldObject(_heldObjects, ticket.options);
                     KRWRemoveHeldObject(_heldObjects, ticket.data);
-                    [[NSFileManager defaultManager] removeItemAtURL:ticket.url
-                                                              error:nil];
+                    removeURL = YES;
                 } else {
                     failure = [NSString stringWithFormat:
                         @"unload seq=%lu tag=%@ left handle %llu (%@)",
                         (unsigned long)ticket.sequence, ticket.tag, handleAfter,
                         KRWErrorChain(unloadError)];
                 }
+            }
+            if (removeURL) {
+                [[NSFileManager defaultManager] removeItemAtURL:ticket.url
+                                                          error:nil];
             }
         } @catch (NSException *exception) {
             failure = [NSString stringWithFormat:
@@ -943,7 +958,7 @@ static BOOL KRWDirectLoadClonedModel(
         [data writeToURL:carrierURL options:NSDataWritingAtomic
                    error:&setupError];
     if (!packageReady) {
-        [fileManager removeItemAtURL:packageURL error:nil];
+        KRWDeferRemoveURL(packageURL);
         if (error) *error = setupError ?: KRWTransportError(
             24, @"failed to construct H12 compiler-clone package");
         return nil;
@@ -959,7 +974,7 @@ static BOOL KRWDirectLoadClonedModel(
         (id)_modelClass, modelSelector, packageURL, compileKey,
         constantsKey);
     if (!compileModel) {
-        [fileManager removeItemAtURL:packageURL error:nil];
+        KRWDeferRemoveURL(packageURL);
         if (error) *error = KRWTransportError(
             25, @"failed to create H12 compiler-clone model");
         return nil;
@@ -991,7 +1006,7 @@ static BOOL KRWDirectLoadClonedModel(
         (unsigned long)sequence, tag, compiled,
         compiledInput ?: @"<nil>", KRWErrorChain(compileError)]);
     if (!compiled || compiledInput.length == 0) {
-        [fileManager removeItemAtURL:packageURL error:nil];
+        KRWDeferRemoveURL(packageURL);
         if (error) *error = compileError ?: KRWTransportError(
             26, @"H12 compiler service did not return a clone path");
         return nil;
@@ -1009,7 +1024,7 @@ static BOOL KRWDirectLoadClonedModel(
         (id)_modelClass, modelSelector, clonedCarrierURL, loadKey,
         constantsKey);
     if (!model || ![model respondsToSelector:_handleSelector]) {
-        [fileManager removeItemAtURL:packageURL error:nil];
+        KRWDeferRemoveURL(packageURL);
         if (error) *error = KRWTransportError(
             27, @"failed to construct cloned H12 carrier model");
         return nil;
@@ -1024,7 +1039,7 @@ static BOOL KRWDirectLoadClonedModel(
     id loadConnection = ((id (*)(id, SEL, id, id))objc_msgSend)(
         _client, connectionSelector, model, options);
     if (!loadConnection) {
-        [fileManager removeItemAtURL:packageURL error:nil];
+        KRWDeferRemoveURL(packageURL);
         if (error) *error = KRWTransportError(
             28, @"failed to select aned connection for cloned H12 carrier");
         return nil;
@@ -1099,7 +1114,7 @@ static BOOL KRWDirectLoadClonedModel(
         for (id object in loadObjects) {
             KRWRemoveHeldObject(_heldObjects, object);
         }
-        [fileManager removeItemAtURL:packageURL error:nil];
+        KRWDeferRemoveURL(packageURL);
     }
     return result;
 }
@@ -1285,8 +1300,7 @@ static BOOL KRWDirectLoadClonedModel(
                 for (id object in loadObjects) {
                     KRWRemoveHeldObject(_heldObjects, object);
                 }
-                [[NSFileManager defaultManager] removeItemAtURL:url
-                                                           error:nil];
+                KRWDeferRemoveURL(url);
             }
             return result;
         }
