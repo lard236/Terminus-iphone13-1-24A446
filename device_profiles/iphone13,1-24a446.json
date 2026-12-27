@@ -77,7 +77,8 @@
     "RemoteCall demo re-enabled for the 24A446 lock-order fix: performUnloadTicket no longer holds @synchronized(self) across the ANE unload call (24A446 watchdog deadlock in KRWTransport load/unload); demo progress logs to Documents/Terminus.log.",
     "Second RemoteCall bring-up run (2026-12-27): deadlock persisted at NSFileManager removeItemAtURL: inside @synchronized(self) (performUnloadTicket cleanup); all transport file deletions are now outside the lock (KRWDeferRemoveURL for load paths). Still awaiting hardware retest.",
     "Third RemoteCall bring-up run (2026-12-27): ANE driver deadlock \u2014 clone load waited for read on a krwlock held by an unload blocked on ANECompilerService. Clone loads are now serialized on the cleanup queue (outside @synchronized(self)); awaiting hardware retest.",
-    "Fourth RemoteCall bring-up run (2026-12-27): logd checkin timeout (userspace watchdog) from an ANE compiler-service deadlock during load/unload. The demo now holds newly loaded models (no delayed unload mid-burst) and releases them at session end; awaiting hardware retest."
+    "Fourth RemoteCall bring-up run (2026-12-27): logd checkin timeout (userspace watchdog) from an ANE compiler-service deadlock during load/unload. The demo now holds newly loaded models (no delayed unload mid-burst) and releases them at session end; awaiting hardware retest.",
+    "Fifth RemoteCall bring-up run (2026-12-27): hold-unloads was bypassed by acknowledgeObservedLoadResult (observed-store path still dispatched unloads). Both unload dispatch paths now respect the hold. Awaiting hardware retest."
   ],
   "runtime_validated": true,
   "runtime_validation": {

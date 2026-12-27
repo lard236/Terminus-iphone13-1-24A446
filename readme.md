@@ -90,9 +90,10 @@ run on the same serial cleanup queue as the unloads (outside `@synchronized`
 lock), so the two never overlap.  A fourth run still deadlocked in the ANE
 compiler service (logd checkin timeout), so the RemoteCall demo now holds
 newly loaded models (`krw_set_hold_unloads`) instead of scheduling the 1.5 s
-delayed unload mid-burst, releasing them all when the session ends.  KRW
-kernel I/O remains the validated part of the build.  Demo progress is written
-to `Documents/Terminus.log`.
+delayed unload mid-burst, releasing them all when the session ends.  A fifth run showed the hold was
+still bypassed by the observed-store unload path, so `acknowledgeObservedLoadResult`
+also respects the hold now.  KRW kernel I/O remains the validated part of the
+build.  Demo progress is written to `Documents/Terminus.log`.
 
 ## KASLR slide recovery
 

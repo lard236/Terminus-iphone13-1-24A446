@@ -782,6 +782,11 @@ static BOOL KRWDirectLoadClonedModel(
     KRWAppendLoadJournal([NSString stringWithFormat:
         @"UNLOAD_REQUEST seq=%lu tag=%@ reason=observed-store",
         (unsigned long)ticket.sequence, ticket.tag]);
+    if (_holdUnloads) {
+        // The ticket is already parked in the held list by scheduleUnloadModel;
+        // it is unloaded with reason "hold-release" when the hold ends.
+        return YES;
+    }
     dispatch_async(_cleanupQueue, ^{
         [self performUnloadTicket:ticket reason:@"observed-store"];
     });
