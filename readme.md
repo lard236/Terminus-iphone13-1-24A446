@@ -76,10 +76,13 @@ hierarchy and disappear after a reboot. The standalone demo also leaves a
 `Documents/bulk_session.open` marker while its bulk session is open; reboot
 before retrying if that marker survives a run.
 
-On iPhone 12 mini (`iPhone13,1`) the RemoteCall demo is disabled in this fork:
-bring-up on 24A446 deadlocked KRWTransport's ANE load/unload threads and the
-device hit a watchdog timeout (no watchdogd checkins for 92 seconds).  The KRW
-primitive is unaffected and remains the validated part of this build.
+On iPhone 12 mini (`iPhone13,1`) the RemoteCall demo is re-enabled for the
+24A446 lock-order fix.  Bring-up previously deadlocked KRWTransport's ANE
+load/unload threads (the unload path held `@synchronized(self)` across the ANE
+unload call while a load waited at `objc_sync_enter(self)`), which hit a watchdog
+timeout (no watchdogd checkins for 92 seconds).  The unload path no longer holds
+that lock across the ANE call; KRW kernel I/O remains the validated part of the
+build.  Demo progress is written to `Documents/Terminus.log`.
 
 ## KASLR slide recovery
 

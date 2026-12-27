@@ -659,13 +659,19 @@ static BOOL KRWDirectLoadClonedModel(
         NSString *failure = nil;
         NSString *journalLine = nil;
         @try {
+            // Do NOT hold @synchronized(self) across the ANE unload call.
+            // Loading a model through a model with the same driver lock can
+            // make the driver's unload path wait on a kernel lock while the
+            // loader waits at objc_sync_enter(self) (24A446 deadlock:
+            // loadModelData -> objc_sync_enter(self) against
+            // performUnloadTicket holding self across unloadModel).
+            unloaded = ((BOOL (*)(id, SEL, id, id, unsigned int,
+                                  NSError **))objc_msgSend)(
+                _client, _unloadSelector, ticket.model, ticket.options,
+                _qos, &unloadError);
+            handleAfter = ((uint64_t (*)(id, SEL))objc_msgSend)(
+                ticket.model, _handleSelector);
             @synchronized (self) {
-                unloaded = ((BOOL (*)(id, SEL, id, id, unsigned int,
-                                      NSError **))objc_msgSend)(
-                    _client, _unloadSelector, ticket.model, ticket.options,
-                    _qos, &unloadError);
-                handleAfter = ((uint64_t (*)(id, SEL))objc_msgSend)(
-                    ticket.model, _handleSelector);
                 journalLine = [NSString stringWithFormat:
                     @"UNLOAD seq=%lu tag=%@ reason=%@ success=%d handle_after=%llu error=%@",
                     (unsigned long)ticket.sequence, ticket.tag, reason,

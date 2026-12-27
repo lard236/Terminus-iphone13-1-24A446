@@ -42,10 +42,12 @@ BOOL rc_demo_supported(void)
                      NULL, 0) != 0) {
         return NO;
     }
-    // A14 / iPhone13,1 RemoteCall is intentionally not exposed.  Bring-up on
-    // 24A446 deadlocked KRWTransport's ANE load/unload threads (watchdog
-    // timeout: no watchdogd checkins for 92s), so only the KRW primitive is
-    // supported on iPhone13,1 for now.
+    // A14 / iPhone13,1 RemoteCall re-enabled for the 24A446 lock-order fix.
+    // Both 24A437 and 24A446 share the byte-identical kernel/ANE driver.
+    if (strcmp(machine, "iPhone13,1") == 0 &&
+        (strcmp(build, "24A437") == 0 || strcmp(build, "24A446") == 0)) {
+        return YES;
+    }
     return strcmp(machine, "iPhone12,8") == 0 &&
         strcmp(build, "24B156") == 0;
 }

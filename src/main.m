@@ -27,6 +27,7 @@ static NSString *SystemValue(const char *name)
 @property(nonatomic) BOOL logFlushPending;
 @property(nonatomic) BOOL running;
 @property(nonatomic) BOOL autoStarted;
+@property(nonatomic, strong) NSFileHandle *fileLog;
 @end
 
 @implementation TerminusViewController
@@ -53,6 +54,15 @@ static NSString *SystemValue(const char *name)
     self.output.alwaysBounceVertical = YES;
     self.output.text = self.headerText;
     self.pendingLogs = [NSMutableArray array];
+    NSString *logPath = [[NSSearchPathForDirectoriesInDomains(
+        NSDocumentDirectory, NSUserDomainMask, YES) firstObject]
+        stringByAppendingPathComponent:@"Terminus.log"];
+    if (![NSFileManager.defaultManager fileExistsAtPath:logPath]) {
+        [NSFileManager.defaultManager createFileAtPath:logPath contents:nil
+                                             attributes:nil];
+    }
+    self.fileLog = [NSFileHandle fileHandleForWritingAtPath:logPath];
+    [self.fileLog seekToEndOfFile];
 
     self.runButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.runButton.translatesAutoresizingMaskIntoConstraints = NO;
@@ -121,6 +131,18 @@ static NSString *SystemValue(const char *name)
 {
     self.output.text = [self.output.text stringByAppendingFormat:@"%@\n", line];
     [self.output scrollRangeToVisible:NSMakeRange(self.output.text.length, 0)];
+    if (self.fileLog) {
+        NSString *fileLine = [NSString stringWithFormat:
+            @"[%@] %@\n", [NSDate date], line];
+        NSData *data = [fileLine dataUsingEncoding:NSUTF8StringEncoding];
+        @synchronized (self.fileLog) {
+            @try {
+                [self.fileLog writeData:data];
+                [self.fileLog synchronizeFile];
+            } @catch (__unused NSException *exception) {
+            }
+        }
+    }
 }
 
 - (void)flushLogs
@@ -202,6 +224,9 @@ static NSString *SystemValue(const char *name)
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         KRWInfo info = krw_info();
         rc_compat_init(info.kernelSlide);
+        int quiesceStatus = krw_transport_quiesce(30000);
+        [self append:[NSString stringWithFormat:
+            @"DEMO transport quiesce status=%d", quiesceStatus]];
         if (krw_kread_bulk_session_begin() != KRWStatusOK) {
             NSString *message = krw_last_error() ?: @"bulk session begin failed";
             dispatch_async(dispatch_get_main_queue(), ^{
