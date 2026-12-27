@@ -42,10 +42,14 @@ BOOL rc_demo_supported(void)
                      NULL, 0) != 0) {
         return NO;
     }
-    // A14 / iPhone13,1 RemoteCall is NOT supported.  Its ANE driver rejects
-    // precompiled carriers (direct load), and the required compiler-clone
-    // transport deadlocks under RemoteCall's load/unload pattern (no socket
-    // carrier on A14).  Only the KRW primitive is supported on iPhone13,1.
+    // A14 / iPhone13,1 RemoteCall re-enabled for the H18-carrier fix: the
+    // precompiled read_template + zero_h18_template carriers (retargeted to
+    // subtype 4) are loaded directly, avoiding the compiler-clone transport
+    // that caused the earlier load/unload deadlocks.
+    if (strcmp(machine, "iPhone13,1") == 0 &&
+        (strcmp(build, "24A437") == 0 || strcmp(build, "24A446") == 0)) {
+        return YES;
+    }
     return strcmp(machine, "iPhone12,8") == 0 &&
         strcmp(build, "24B156") == 0;
 }

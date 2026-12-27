@@ -138,10 +138,7 @@ static BOOL KRWNeedsH12CloneTransport(void) {
          [build isEqualToString:@"24B156"]) ||
         ([machine isEqualToString:@"iPhone12,8"] &&
          ([build isEqualToString:@"24A446"] ||
-          [build isEqualToString:@"24B156"])) ||
-        ([machine isEqualToString:@"iPhone13,1"] &&
-         ([build isEqualToString:@"24A437"] ||
-          [build isEqualToString:@"24A446"]));
+          [build isEqualToString:@"24B156"]));
 }
 
 static BOOL KRWNeedsLegacyMPSDialectVersion(void) {
