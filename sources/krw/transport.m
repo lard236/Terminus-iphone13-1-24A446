@@ -127,18 +127,19 @@ static NSString *KRWSysctlString(const char *name) {
 static BOOL KRWNeedsH12CloneTransport(void) {
     NSString *machine = KRWSysctlString("hw.machine");
     NSString *build = KRWSysctlString("kern.osversion");
-    // A13/A14 AppleH11ANEInterface targets need the compiler-clone route:
-    // the direct precompiled loader rejects their carrier at program create.
+    // A13 (H12) targets need the compiler-clone route: the direct precompiled
+    // loader rejects their carrier at program create.  iPhone13,1 (A14, H13)
+    // loads its precompiled h13 carriers directly instead: the compiler-clone
+    // transport was the source of the ANECompilerService load/unload deadlock
+    // seen during RemoteCall bring-up (same approach as the A15/A17 24A446
+    // ports in PR #18/#15, which direct-load retargeted precompiled carriers).
     return ([machine isEqualToString:@"iPhone12,1"] &&
             [build isEqualToString:@"24B156"]) ||
         ([machine isEqualToString:@"iPhone12,3"] &&
          [build isEqualToString:@"24B156"]) ||
         ([machine isEqualToString:@"iPhone12,8"] &&
          ([build isEqualToString:@"24A446"] ||
-          [build isEqualToString:@"24B156"])) ||
-        ([machine isEqualToString:@"iPhone13,1"] &&
-         ([build isEqualToString:@"24A437"] ||
-          [build isEqualToString:@"24A446"]));
+          [build isEqualToString:@"24B156"]));
 }
 
 static BOOL KRWNeedsLegacyMPSDialectVersion(void) {

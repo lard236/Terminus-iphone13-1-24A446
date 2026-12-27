@@ -92,8 +92,11 @@ compiler service (logd checkin timeout), so the RemoteCall demo now holds
 newly loaded models (`krw_set_hold_unloads`) instead of scheduling the 1.5 s
 delayed unload mid-burst, releasing them all when the session ends.  A fifth run showed the hold was
 still bypassed by the observed-store unload path, so `acknowledgeObservedLoadResult`
-also respects the hold now.  KRW kernel I/O remains the validated part of the
-build.  Demo progress is written to `Documents/Terminus.log`.
+also respects the hold now.  The root cause was the A14 compiler-clone transport:
+iPhone13,1 now loads its precompiled h13 carriers directly (like the A15/A17
+24A446 ports in PR #18/#15) instead of going through ANECompilerService, which
+was the source of every load/unload deadlock.  KRW kernel I/O remains the
+validated part of the build.  Demo progress is written to `Documents/Terminus.log`.
 
 ## KASLR slide recovery
 
