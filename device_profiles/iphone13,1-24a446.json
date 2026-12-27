@@ -82,7 +82,8 @@
     "Switched iPhone13,1 to direct precompiled carrier load (removed from KRWNeedsH12CloneTransport) to avoid the ANECompilerService clone path that caused every RemoteCall load/unload deadlock; mirrors the A15/A17 24A446 ports. Awaiting hardware retest (RUN TESTS first, then Launch demo).",
     "Direct precompiled load experiment (8770aeb) failed: A14 driver rejects the precompiled h13 carriers (post-store-reject; bulk acknowledgement-cache redirect failed). Reverted to compiler-clone transport + hold-unloads fixes.",
     "RemoteCall marked unsupported on iPhone13,1: A14 rejects precompiled carriers, and compiler-clone + RemoteCall load/unload deadlocks (no socket carrier). KRW kernel R/W remains validated.",
-    "H18-carrier switch (2026-12-27): read_template + zero_h18_template, retargeted to subtype 4, direct load; compiler-clone removed for iPhone13,1. The old read_h13/zero_h13 carriers were rejected by the driver at program create. Pending hardware retest (RUN TESTS first, then Launch demo)."
+    "H18-carrier switch (2026-12-27): read_template + zero_h18_template, retargeted to subtype 4, direct load; compiler-clone removed for iPhone13,1. The old read_h13/zero_h13 carriers were rejected by the driver at program create. Pending hardware retest (RUN TESTS first, then Launch demo).",
+    "2026-12-27: H18 direct-load also rejected on A14 (post-store-reject on every write64_max), restoring compiler-clone with bounded hold-flush (watermark 32) to avoid both the load/unload deadlock and ANE program-slot exhaustion. RemoteCall stays enabled."
   ],
   "runtime_validated": true,
   "runtime_validation": {
@@ -103,4 +104,4 @@
   "schema": 1,
   "status": "runtime-validated",
   "templates_validated": true
-}
+}\n

@@ -45,10 +45,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 235,
         .readSinkHighPlane = 236,
         .hwxCPUSubtype = 7,
-        .readTemplate = "read_template",
+        .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca700980a",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -404,10 +404,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 237,
         .readSinkHighPlane = 238,
         .hwxCPUSubtype = 4,
-        .readTemplate = "read_template",
+        .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca700980a",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -424,10 +424,10 @@ static const KRWTargetProfile kProfiles[] = {
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
         // The 27.0-era two-map zero-redirect carrier suppresses the post-store
         // helper writeback while the second map pair performs the zero store.
-        .zeroTemplate = "zero_h18_template",
+        .zeroTemplate = "zero_h13_template",
         .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
         .zeroMapCount = 2,
     },
     {
@@ -485,10 +485,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 237,
         .readSinkHighPlane = 238,
         .hwxCPUSubtype = 4,
-        .readTemplate = "read_template",
+        .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca700980a",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -505,10 +505,10 @@ static const KRWTargetProfile kProfiles[] = {
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
         // The 27.0-era two-map zero-redirect carrier suppresses the post-store
         // helper writeback while the second map pair performs the zero store.
-        .zeroTemplate = "zero_h18_template",
+        .zeroTemplate = "zero_h13_template",
         .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
         .zeroMapCount = 2,
     },
     {
@@ -556,10 +556,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 237,
         .readSinkHighPlane = 238,
         .hwxCPUSubtype = 11,
-        .readTemplate = "read_template",
+        .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca700980a",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -571,10 +571,10 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_h18_template",
+        .zeroTemplate = "zero_h13_template",
         .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
         .zeroMapCount = 2,
     },
     {
@@ -622,10 +622,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 237,
         .readSinkHighPlane = 238,
         .hwxCPUSubtype = 11,
-        .readTemplate = "read_template",
+        .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca700980a",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -637,10 +637,10 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_h18_template",
+        .zeroTemplate = "zero_h13_template",
         .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
         .zeroMapCount = 2,
     },
     {
@@ -663,10 +663,10 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 235,
         .readSinkHighPlane = 236,
         .hwxCPUSubtype = 11,
-        .readTemplate = "read_template",
+        .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca700980a",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =

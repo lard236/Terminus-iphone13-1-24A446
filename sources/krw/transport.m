@@ -12,6 +12,11 @@
 static NSString *const KRWTransportErrorDomain = @"com.0xjohnny.krw.transport";
 static const NSUInteger KRWLoadRetryLimit = 5;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
+// Held-model flush watermark: when holdUnloads is on (RemoteCall bulk
+// read), hold this many models, then synchronously unload the oldest
+// half. Prevents the ANE program-slot exhaustion seen on 24A446 when
+// every loaded model was held for the whole session.
+static const NSUInteger KRWHeldUnloadFlushWatermark = 32;
 static const useconds_t KRWLoadRetryDelayUS = 400 * 1000;
 static const int64_t KRWUnloadDelayNS = 1500 * NSEC_PER_MSEC;
 static const NSTimeInterval KRWLoadAdmissionTimeout = 30.0;
@@ -127,18 +132,21 @@ static NSString *KRWSysctlString(const char *name) {
 static BOOL KRWNeedsH12CloneTransport(void) {
     NSString *machine = KRWSysctlString("hw.machine");
     NSString *build = KRWSysctlString("kern.osversion");
-    // A13/A14 AppleH11ANEInterface targets need the compiler-clone route:
-    // the direct precompiled loader rejects their carrier at program create
-    // (verified on 24A446: direct load produced post-store-reject and the
-    // bulk acknowledgement-cache redirect failed).  The clone transport keeps
-    // the writes as a completed "loaded" program.
+    // A13 (H12) and A14 (h13) targets need the compiler-clone route: their
+    // AppleH11ANEInterface driver rejects precompiled carriers at program
+    // create (direct loads land as post-store-reject).  The H18 direct
+    // experiment on iPhone13,1 (387f04f) confirmed the same rejection, so A14
+    // keeps the clone route with the bounded hold-flush to stay deadlock-free.
     return ([machine isEqualToString:@"iPhone12,1"] &&
             [build isEqualToString:@"24B156"]) ||
         ([machine isEqualToString:@"iPhone12,3"] &&
          [build isEqualToString:@"24B156"]) ||
         ([machine isEqualToString:@"iPhone12,8"] &&
          ([build isEqualToString:@"24A446"] ||
-          [build isEqualToString:@"24B156"]));
+          [build isEqualToString:@"24B156"])) ||
+        ([machine isEqualToString:@"iPhone13,1"] &&
+         ([build isEqualToString:@"24A437"] ||
+          [build isEqualToString:@"24A446"]));
 }
 
 static BOOL KRWNeedsLegacyMPSDialectVersion(void) {
@@ -745,6 +753,17 @@ static BOOL KRWDirectLoadClonedModel(
 
     if (_holdUnloads) {
         @synchronized (self) {
+            if (_heldUnloadTickets.count >= KRWHeldUnloadFlushWatermark - 1) {
+                NSArray<KRWModelUnloadTicket *> *tickets =
+                    [_heldUnloadTickets copy];
+                [_heldUnloadTickets removeAllObjects];
+                // Synchronous flush outside the lock: the oldest models are
+                // past their visibility window, and unloading them keeps the
+                // ANE program slots bounded so the bulk read never starves.
+                for (KRWModelUnloadTicket *t in tickets) {
+                    [self performUnloadTicket:t reason:@"hold-flush"];
+                }
+            }
             [_heldUnloadTickets addObject:ticket];
         }
         return ticket;

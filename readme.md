@@ -76,13 +76,14 @@ hierarchy and disappear after a reboot. The standalone demo also leaves a
 `Documents/bulk_session.open` marker while its bulk session is open; reboot
 before retrying if that marker survives a run.
 
-On iPhone 12 mini (`iPhone13,1`) RemoteCall is re-enabled on the H18-carrier
-fix: the precompiled `read_template` (source 7) and `zero_h18_template`
-(source 11) carriers are retargeted to HWX subtype 4 and loaded directly, with
-no compiler-clone transport and none of its load/unload deadlocks.  The old
-community carriers (`read_h13`/`zero_h13`, derived from H12) were directly
-rejected by the A14 driver at program create, which was what forced the
-compiler-clone route.  KRW kernel R/W remains the validated part of the build.
+On iPhone 12 mini (`iPhone13,1`) RemoteCall uses the compiler-clone
+transport with bounded hold-flush: loads are held (no delayed unload racing the
+clone) and the oldest held models are synchronously unloaded when the hold
+reaches 32, so the ANE program slots never run out (the unbounded hold stalled
+with "SpringBoard not found").  Direct precompiled load was tested twice on A14
+(community h13 carriers and native H18 carriers) and the driver rejects both at
+program create (post-store-reject), so the clone route is mandatory on A14.
+KRW kernel R/W remains the validated part of the build.
 
 
 ## KASLR slide recovery
