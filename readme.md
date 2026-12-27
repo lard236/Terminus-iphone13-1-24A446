@@ -87,8 +87,12 @@ file deletions now happen outside the lock (load failure paths defer them).
 A third run then deadlocked inside the ANE driver: the H13 compiler-clone
 load waited for a kernel krwlock held by an in-flight unload.  Clone loads now
 run on the same serial cleanup queue as the unloads (outside `@synchronized`
-lock), so the two never overlap.  KRW kernel I/O remains the validated part of
-the build.  Demo progress is written to `Documents/Terminus.log`.
+lock), so the two never overlap.  A fourth run still deadlocked in the ANE
+compiler service (logd checkin timeout), so the RemoteCall demo now holds
+newly loaded models (`krw_set_hold_unloads`) instead of scheduling the 1.5 s
+delayed unload mid-burst, releasing them all when the session ends.  KRW
+kernel I/O remains the validated part of the build.  Demo progress is written
+to `Documents/Terminus.log`.
 
 ## KASLR slide recovery
 

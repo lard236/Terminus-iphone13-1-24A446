@@ -475,10 +475,12 @@ static BOOL KRWDirectLoadClonedModel(
     SEL _inputsSelector;
     SEL _outputsSelector;
     NSMutableArray *_heldObjects;
+    NSMutableArray<KRWModelUnloadTicket *> *_heldUnloadTickets;
     dispatch_queue_t _cleanupQueue;
     NSLock *_loadAdmissionLock;
     NSCondition *_unloadCondition;
     NSUInteger _pendingUnloads;
+    BOOL _holdUnloads;
     NSUInteger _unloadFailureCount;
     NSString *_lastUnloadFailure;
     NSURL *_modelDirectory;
@@ -641,6 +643,8 @@ static BOOL KRWDirectLoadClonedModel(
             "com.0xjohnny.krw.ane-cleanup", DISPATCH_QUEUE_SERIAL);
         _loadAdmissionLock = [NSLock new];
         _loadAdmissionLock.name = @"com.0xjohnny.krw.ane-load-admission";
+        _heldUnloadTickets = [NSMutableArray array];
+        _holdUnloads = NO;
         _unloadCondition = [NSCondition new];
         _unloadCondition.name = @"com.0xjohnny.krw.ane-unloads";
         _pendingUnloads = 0;
@@ -738,6 +742,13 @@ static BOOL KRWDirectLoadClonedModel(
     ticket.url = url;
     ticket.sequence = sequence;
     ticket.tag = tag;
+
+    if (_holdUnloads) {
+        @synchronized (self) {
+            [_heldUnloadTickets addObject:ticket];
+        }
+        return ticket;
+    }
 
     NSCondition *condition = _unloadCondition;
     [condition lock];
@@ -857,6 +868,7 @@ static BOOL KRWDirectLoadClonedModel(
             @"ANE load admission is unavailable");
         return NO;
     }
+    if (_holdUnloads) return YES;
 
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:timeout];
     [condition lock];
@@ -905,6 +917,28 @@ static BOOL KRWDirectLoadClonedModel(
             (unsigned long)KRWPendingUnloadHighWater);
     }
     return YES;
+}
+
+- (void)setHoldUnloads:(BOOL)enabled {
+    if (enabled == _holdUnloads) return;
+    _holdUnloads = enabled;
+    if (enabled) return;
+
+    NSArray<KRWModelUnloadTicket *> *tickets = nil;
+    @synchronized (self) {
+        tickets = [_heldUnloadTickets copy];
+        [_heldUnloadTickets removeAllObjects];
+    }
+    if (!tickets.count) return;
+    NSCondition *condition = _unloadCondition;
+    for (KRWModelUnloadTicket *ticket in tickets) {
+        [condition lock];
+        ++_pendingUnloads;
+        [condition unlock];
+        dispatch_async(_cleanupQueue, ^{
+            [self performUnloadTicket:ticket reason:@"hold-release"];
+        });
+    }
 }
 
 - (KRWModelLoadResult *)loadH12ClonedModelData:(NSData *)data

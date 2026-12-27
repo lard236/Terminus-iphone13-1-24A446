@@ -227,7 +227,9 @@ static NSString *SystemValue(const char *name)
         int quiesceStatus = krw_transport_quiesce(30000);
         [self append:[NSString stringWithFormat:
             @"DEMO transport quiesce status=%d", quiesceStatus]];
+        krw_set_hold_unloads(1);
         if (krw_kread_bulk_session_begin() != KRWStatusOK) {
+            krw_set_hold_unloads(0);
             NSString *message = krw_last_error() ?: @"bulk session begin failed";
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self append:[NSString stringWithFormat:@"Demo failed: %@",
@@ -242,6 +244,7 @@ static NSString *SystemValue(const char *name)
             [self append:[NSString stringWithFormat:
                 @"SpringBoard demo stage %ld", (long)stage]];
         });
+        krw_set_hold_unloads(0);
         int endStatus = krw_kread_bulk_session_end();
         dispatch_async(dispatch_get_main_queue(), ^{
             if (status != 0) {
