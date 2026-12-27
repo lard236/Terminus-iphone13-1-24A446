@@ -75,7 +75,8 @@
     "Not yet runtime-validated on a physical iPhone 12 mini for build 24A446; the 24A437 build was runtime-validated. Flip to validated after RUN TESTS passes on device.",
     "Runtime-validated on a physical iPhone 12 mini (iPhone13,1) on iOS 27.0.1 (24A446), 2026-12-27: KBULK PROBE PASS, kernel I/O conformance passed, kernel base 0xfffffff03c750000, slide 0x35744000, capabilities 0xbff.",
     "RemoteCall demo re-enabled for the 24A446 lock-order fix: performUnloadTicket no longer holds @synchronized(self) across the ANE unload call (24A446 watchdog deadlock in KRWTransport load/unload); demo progress logs to Documents/Terminus.log.",
-    "Second RemoteCall bring-up run (2026-12-27): deadlock persisted at NSFileManager removeItemAtURL: inside @synchronized(self) (performUnloadTicket cleanup); all transport file deletions are now outside the lock (KRWDeferRemoveURL for load paths). Still awaiting hardware retest."
+    "Second RemoteCall bring-up run (2026-12-27): deadlock persisted at NSFileManager removeItemAtURL: inside @synchronized(self) (performUnloadTicket cleanup); all transport file deletions are now outside the lock (KRWDeferRemoveURL for load paths). Still awaiting hardware retest.",
+    "Third RemoteCall bring-up run (2026-12-27): ANE driver deadlock \u2014 clone load waited for read on a krwlock held by an unload blocked on ANECompilerService. Clone loads are now serialized on the cleanup queue (outside @synchronized(self)); awaiting hardware retest."
   ],
   "runtime_validated": true,
   "runtime_validation": {

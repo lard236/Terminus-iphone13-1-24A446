@@ -84,8 +84,11 @@ timeout (no watchdogd checkins for 92 seconds).  The unload path no longer holds
 that lock across the ANE call; a second run showed the remaining
 `removeItemAtURL:` call inside `@synchronized(self)` blocking, so all transport
 file deletions now happen outside the lock (load failure paths defer them).
-KRW kernel I/O remains the validated part of the build.  Demo progress is
-written to `Documents/Terminus.log`.
+A third run then deadlocked inside the ANE driver: the H13 compiler-clone
+load waited for a kernel krwlock held by an in-flight unload.  Clone loads now
+run on the same serial cleanup queue as the unloads (outside `@synchronized`
+lock), so the two never overlap.  KRW kernel I/O remains the validated part of
+the build.  Demo progress is written to `Documents/Terminus.log`.
 
 ## KASLR slide recovery
 
