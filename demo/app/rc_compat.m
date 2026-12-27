@@ -42,12 +42,10 @@ BOOL rc_demo_supported(void)
                      NULL, 0) != 0) {
         return NO;
     }
-    // A14 / iPhone13,1 RemoteCall re-enabled for the 24A446 lock-order fix.
-    // Both 24A437 and 24A446 share the byte-identical kernel/ANE driver.
-    if (strcmp(machine, "iPhone13,1") == 0 &&
-        (strcmp(build, "24A437") == 0 || strcmp(build, "24A446") == 0)) {
-        return YES;
-    }
+    // A14 / iPhone13,1 RemoteCall is NOT supported.  Its ANE driver rejects
+    // precompiled carriers (direct load), and the required compiler-clone
+    // transport deadlocks under RemoteCall's load/unload pattern (no socket
+    // carrier on A14).  Only the KRW primitive is supported on iPhone13,1.
     return strcmp(machine, "iPhone12,8") == 0 &&
         strcmp(build, "24B156") == 0;
 }

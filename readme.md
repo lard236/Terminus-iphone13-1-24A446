@@ -76,27 +76,12 @@ hierarchy and disappear after a reboot. The standalone demo also leaves a
 `Documents/bulk_session.open` marker while its bulk session is open; reboot
 before retrying if that marker survives a run.
 
-On iPhone 12 mini (`iPhone13,1`) the RemoteCall demo is re-enabled for the
-24A446 lock-order fix.  Bring-up previously deadlocked KRWTransport's ANE
-load/unload threads (the unload path held `@synchronized(self)` across the ANE
-unload call while a load waited at `objc_sync_enter(self)`), which hit a watchdog
-timeout (no watchdogd checkins for 92 seconds).  The unload path no longer holds
-that lock across the ANE call; a second run showed the remaining
-`removeItemAtURL:` call inside `@synchronized(self)` blocking, so all transport
-file deletions now happen outside the lock (load failure paths defer them).
-A third run then deadlocked inside the ANE driver: the H13 compiler-clone
-load waited for a kernel krwlock held by an in-flight unload.  Clone loads now
-run on the same serial cleanup queue as the unloads (outside `@synchronized`
-lock), so the two never overlap.  A fourth run still deadlocked in the ANE
-compiler service (logd checkin timeout), so the RemoteCall demo now holds
-newly loaded models (`krw_set_hold_unloads`) instead of scheduling the 1.5 s
-delayed unload mid-burst, releasing them all when the session ends.  A fifth run showed the hold was
-still bypassed by the observed-store unload path, so `acknowledgeObservedLoadResult`
-also respects the hold now.  Direct precompiled load was tried and rejected by
-the A14 driver (post-store-reject, bulk ack-cache redirect failed), so the
-compiler-clone transport is restored and the demo relies on the hold-unloads
-fixes.  KRW kernel I/O remains the validated part of the build.  Demo progress
-is written to `Documents/Terminus.log`.
+On iPhone 12 mini (`iPhone13,1`) RemoteCall is not supported: its ANE driver
+rejects precompiled carriers (direct load was tested and failed), and the
+required compiler-clone transport deadlocks under RemoteCall's load/unload
+pattern because A14 has no socket carrier.  The KRW kernel R/W primitive is
+the supported deliverable on this build.
+
 
 ## KASLR slide recovery
 
